@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loruma | Luxury Store</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- СТИЛИ (CSS) --- */
+        :root {
+            --bg-color: #FAFAF5; 
+            --card-bg: #FFFFFF;
+            --text-main: #2C2C2C;
+            --text-gold: #B89C6F; 
+            --text-gold-hover: #A0865B;
+            --shadow-soft: 0 10px 30px rgba(184, 156, 111, 0.15);
+            --border-radius: 12px;
+            --font-title: 'Cormorant Garamond', serif;
+            --font-body: 'Montserrat', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        button { border: none; background: none; cursor: pointer; outline: none; }
+
+        /* --- INTRO --- */
+        #intro-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #FFFCF0, #F0EAD6);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 1000; transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        #intro-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+        .intro-title {
+            font-family: var(--font-title); font-size: 5rem; color: var(--text-main);
+            margin-bottom: 20px; animation: fadeInGlow 3s ease-in-out infinite alternate;
+        }
+        .intro-quote {
+            font-family: var(--font-title); font-size: 1.5rem; font-style: italic;
+            color: var(--text-gold); margin-bottom: 50px; opacity: 0;
+            animation: fadeInUp 1.5s ease forwards 0.5s;
+        }
+        .enter-btn {
+            padding: 15px 50px; border: 1px solid var(--text-gold); color: var(--text-gold);
+            font-size: 1.1rem; text-transform: uppercase; letter-spacing: 2px;
+            transition: all 0.4s ease; opacity: 0; animation: fadeInUp 1.5s ease forwards 1s;
+        }
+        .enter-btn:hover {
+            background-color: var(--text-gold); color: #fff; transform: translateY(-3px);
+            box-shadow: var(--shadow-soft);
+        }
+
+        @keyframes fadeInGlow {
+            from { text-shadow: 0 0 5px rgba(184, 156, 111, 0.1); opacity: 0.9; }
+            to { text-shadow: 0 0 20px rgba(184, 156, 111, 0.4); opacity: 1; }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- MAIN STORE --- */
+        #main-store {
+            opacity: 0; transition: opacity 1s ease; flex: 1; display: flex; flex-direction: column;
+        }
+        #main-store.visible { opacity: 1; }
+
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 30px 5%; background-color: transparent;
+        }
+        .logo { font-family: var(--font-title); font-size: 2.5rem; font-weight: 600; }
+        
+        .cart-trigger { position: relative; font-size: 1.2rem; font-weight: 500; transition: color 0.3s; }
+        .cart-trigger:hover { color: var(--text-gold); }
+        .cart-count {
+            position: absolute; top: -8px; right: -12px; background-color: var(--text-gold);
+            color: #fff; font-size: 0.7rem; width: 18px; height: 18px;
+            border-radius: 50%; display: flex; justify-content: center; align-items: center;
+        }
+
+        .categories {
+            display: flex; justify-content: center; gap: 40px; margin-bottom: 40px; flex-wrap: wrap;
+        }
+        .cat-btn {
+            font-family: var(--font-body); font-size: 1rem; text-transform: uppercase;
+            letter-spacing: 1px; color: #888; padding-bottom: 5px;
+            border-bottom: 2px solid transparent; transition: all 0.3s;
+        }
+        .cat-btn:hover, .cat-btn.active { color: var(--text-main); border-color: var(--text-gold); }
+
+        /* GRID */
+        .products-container { max-width: 1200px; margin: 0 auto; width: 100%; padding: 0 20px; flex-grow: 1; }
+        .products-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, auto);
+            gap: 30px; margin-bottom: 50px;
+        }
+
+        .product-card {
+            background: var(--card-bg); border-radius: var(--border-radius);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.03); overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex; flex-direction: column;
+        }
+        .product-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-soft); }
+
+        /* ИЗОБРАЖЕНИЕ ТОВАРА (ВАЖНОЕ ИЗМЕНЕНИЕ) */
+        .img-container {
+            width: 100%; 
+            height: 400px; /* Высота картинки */
+            background-color: #F0EEE5; 
+            overflow: hidden; 
+            position: relative;
+        }
+        
+        .img-container img {
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; /* Картинка заполняет блок красиво */
+            display: block;
+            transition: transform 0.5s ease;
+        }
+        
+        .product-card:hover .img-container img { transform: scale(1.05); }
+
+        .card-info {
+            padding: 20px; text-align: center; flex-grow: 1;
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .product-name { font-family: var(--font-title); font-size: 1.3rem; margin-bottom: 5px; color: var(--text-main); }
+        .product-price { font-size: 1rem; color: var(--text-gold); font-weight: 500; margin-bottom: 15px; }
+
+        .add-btn {
+            width: 100%; padding: 10px; background-color: var(--text-main); color: #fff;
+            text-transform: uppercase; font-size: 0.8rem; border-radius: 6px; transition: background 0.3s;
+        }
+        .add-btn:hover { background-color: var(--text-gold); }
+
+        /* CART & FOOTER */
+        .cart-modal {
+            position: fixed; top: 0; right: -100%; width: 400px; height: 100%;
+            background: #fff; box-shadow: -10px 0 40px rgba(0,0,0,0.1); z-index: 2000;
+            padding: 30px; transition: right 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+            display: flex; flex-direction: column;
+        }
+        .cart-modal.open { right: 0; }
+        .cart-header { display: flex; justify-content: space-between; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 1px solid #eee; }
+        .cart-title { font-family: var(--font-title); font-size: 2rem; }
+        .close-cart { font-size: 1.5rem; color: #888; }
+        .cart-items { flex-grow: 1; overflow-y: auto; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #f9f9f9; }
+        .pay-btn {
+            margin-top: 20px; width: 100%; padding: 18px; background-color: var(--text-gold);
+            color: #fff; font-size: 1rem; text-transform: uppercase; border-radius: 8px; text-align: center;
+        }
+        .pay-btn:hover { background-color: var(--text-gold-hover); }
+        
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.3);
+            z-index: 1500; opacity: 0; visibility: hidden; transition: all 0.3s;
+        }
+        .overlay.active { opacity: 1; visibility: visible; }
+
+        footer { background-color: #F5F3E8; padding: 40px 20px; text-align: center; margin-top: auto; }
+        .footer-content h3 { font-family: var(--font-title); font-size: 1.8rem; margin-bottom: 15px; }
+        .footer-info { color: #666; margin-bottom: 15px; font-size: 0.9rem; line-height: 1.6; }
+        .tg-link { color: var(--text-gold); font-weight: 500; border-bottom: 1px solid var(--text-gold); }
+        .copyright { font-size: 0.8rem; color: #999; margin-top: 20px; }
+
+        @media (max-width: 900px) { .products-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) {
+            .products-grid { grid-template-columns: 1fr; }
+            .cart-modal { width: 100%; }
+            .intro-title { font-size: 3.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="intro-screen">
+        <h1 class="intro-title">Loruma</h1>
+        <p class="intro-quote">"Элегантность — это единственная красота, которая никогда не увядает."</p>
+        <button class="enter-btn" onclick="enterSite()">Войти</button>
+    </div>
+
+    <div id="main-store">
+        <header>
+            <div class="logo">Loruma</div>
+            <button class="cart-trigger" onclick="toggleCart()">
+                Корзина <span id="cart-count" class="cart-count">0</span>
+            </button>
+        </header>
+
+        <nav class="categories">
+            <button class="cat-btn active" onclick="switchCategory('new')">Новинки</button>
+            <button class="cat-btn" onclick="switchCategory('dresses')">Платья</button>
+            <button class="cat-btn" onclick="switchCategory('suits')">Костюмы</button>
+            <button class="cat-btn" onclick="switchCategory('accessories')">Аксессуары</button>
+        </nav>
+
+        <main class="products-container">
+            <div id="grid" class="products-grid"></div>
+        </main>
+
+        <footer>
+            <div class="footer-content">
+                <h3>Loruma</h3>
+                <div class="footer-info">
+                    г. Нальчик, ул. Шогенцукова 22<br>
+                    Telegram: <a href="https://t.me/lvtcy" target="_blank" class="tg-link">@lvtcy</a>
+                </div>
+                <div class="copyright">Все права защищены &copy; 2025 Loruma</div>
+            </div>
+        </footer>
+    </div>
+
+    <div class="overlay" id="overlay" onclick="toggleCart()"></div>
+    <div class="cart-modal" id="cart-modal">
+        <div class="cart-header">
+            <span class="cart-title">Ваша корзина</span>
+            <button class="close-cart" onclick="toggleCart()">&#10005;</button>
+        </div>
+        <div class="cart-items" id="cart-items">
+            <p style="text-align:center; color:#999; margin-top:50px;">Корзина пуста</p>
+        </div>
+        <a href="https://t.me/lvtcy" class="pay-btn" target="_blank">Оплатить</a>
+    </div>
+
+    <script>
+        // --- БАЗА ДАННЫХ С ТОВАРАМИ ---
+        // Ссылки ведут на генератор изображений placehold.co.
+        // Чтобы вставить СВОЮ картинку, замените ссылку в кавычках.
+        
+        const db = {
+            new: [
+                { id: 1, name: "Шелковая Блуза", price: "12 000 ₽", img: "https://fly-line.ru/upload/iblock/ad7/nnvip4bqar3ua52c4nsqxn1pi6pljuxn.jpg" },
+                { id: 2, name: "Брюки Палаццо", price: "15 500 ₽", img: "https://girlslikeyou.ru/wp-content/uploads/2023/12/bryuki-palacco-128.jpg" },
+                { id: 3, name: "Кашемировый Топ", price: "8 900 ₽", img: "https://ladies-first.ru/assets/images/products/56/topcashmere.jpg" },
+                { id: 4, name: "Тренч Беж", price: "24 000 ₽", img: "https://kvetka.ru/469-superlarge_default/trench-oversajz-bezhevyj-tr220222.jpg" },
+                { id: 5, name: "Жакет Oversize", price: "18 000 ₽", img: "https://cdn.lmbd.ru/aea8dfb9-d536-4be5-8f65-00b314f5fe72/" },
+                { id: 6, name: "Юбка Миди", price: "11 200 ₽", img: "https://conteshop.ru/media/catalog/product/cache/11/image/1405x1879/602f0fa2c1f0d1ba5e241f914e856ff9/a/2/a2a1362cf2f27b3553748b4fa0741f30_2.jpg?v=11" }
+            ],
+            dresses: [
+                { id: 7, name: "Вечернее Платье", price: "32 000 ₽", img: "https://www.sv-valens.ru/wp-content/uploads/2022/09/Maris-1-800x1200.jpg" },
+                { id: 8, name: "Коктейльное Платье", price: "19 500 ₽", img: "https://spb.unirenter.ru/upload/iblock/0fe/5g7v8hwq0f8xw5u49gc1usfo2wsbl08k.jpeg" },
+                { id: 9, name: "Платье-футляр", price: "14 000 ₽", img: "https://donna-saggia.ru/upload/iblock/b6a/b6a834396eb0e29fa51c309a8767a0d0.jpg" },
+                { id: 10, name: "Летнее Платье", price: "16 000 ₽", img: "https://cdn.lmbd.ru/198a8011-e034-4a35-aa79-ec05ab8655e6/" },
+                { id: 11, name: "Платье в пол", price: "45 000 ₽", img: "https://basket-01.wbbasket.ru/vol53/part5398/5398546/images/big/1.webp" },
+                { id: 12, name: "Мини Платье", price: "12 500 ₽", img: "https://static.lichi.com/product/48476/e6b4e80e5236ecba4e4a554d55bc0fbe.jpg?v=0_48476.0" }
+            ],
+            suits: [
+                { id: 13, name: "Деловой Костюм", price: "28 000 ₽", img: "https://img-edg.joomcdn.net/f9eb6b9dc494fe44f9b024c4608c6cbcd39be14d_original.jpeg" },
+                { id: 14, name: "Льняной Костюм", price: "22 000 ₽", img: "https://cdn-sh1.vigbo.com/shops/185312/products/22598451/images/2-306fd698aa276cd40e5a855f2fc0f946.jpg" },
+                { id: 15, name: "Твидовый Сет", price: "35 000 ₽", img: "https://i.pinimg.com/originals/d7/72/57/d772576eb782388379287cb9d22ba5dc.jpg" },
+                { id: 16, name: "Костюм Тройка", price: "41 000 ₽", img: "https://olalafason.ru/wa-data/public/shop/products/13/06/613/images/2032/2032.970.JPG" },
+                { id: 17, name: "Смокинг Женский", price: "50 000 ₽", img: "https://cs1.livemaster.ru/storage/f4/b8/eab4202dd655cee5230daa7718tj--odezhda-belyj-zhenskij-smoking-kostyum.jpg" },
+                { id: 18, name: "Повседневный Сет", price: "18 500 ₽", img: "https://cdn-img.thepoizon.ru/pro-img/cut-img/20250423/dcd7a9b16cf14b8d851294847fae761a.jpg?x-oss-process=image/format,webp/resize,w_750" }
+            ],
+            accessories: [
+                { id: 19, name: "Сумка Тоут", price: "25 000 ₽", img: "https://st-cdn.tsum.com/sig/f26ca2cafd303fe766526d55646387c7/width/763/i/cd/72/18/4c/8bf9da0d-14ab-45f0-861d-576439e5955b.jpg" },
+                { id: 20, name: "Шелковый Платок", price: "5 000 ₽", img: "https://colapsar.ru/upload/iblock/e51/5vlgyqlnir9kq696djb84ym5tmhypele.jpg" },
+                { id: 21, name: "Ремень Кожа", price: "7 500 ₽", img: "https://remenn.ru/wp-content/uploads/qr13-5.jpg" },
+                { id: 22, name: "Серьги Золото", price: "12 000 ₽", img: "https://static2.585.cloud/media/products/c0705073-d26a-4443-8f76-e9af90649e50.jpg" },
+                { id: 23, name: "Очки Солнечные", price: "15 000 ₽", img: "https://www.optic-city.ru/image/cache/rss/4/5/2/9/1/2/7/item_4529127/fq_4529127/fq4529127_0-810x540.jpg" },
+                { id: 24, name: "Браслет Цепь", price: "9 000 ₽", img: "https://static.insales-cdn.com/images/products/1/5119/583980031/228155043.jpg" }
+            ]
+        };
+
+        let cart = [];
+
+        function enterSite() {
+            const intro = document.getElementById('intro-screen');
+            const main = document.getElementById('main-store');
+            intro.classList.add('hidden');
+            setTimeout(() => { main.classList.add('visible'); }, 500);
+            renderProducts('new');
+        }
+
+        function switchCategory(category) {
+            document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderProducts(category);
+        }
+
+        // ВОТ ЗДЕСЬ ИСПРАВЛЕНИЕ: Функция теперь создает тег <img>
+        function renderProducts(category) {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            
+            const items = db[category];
+            
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="img-container">
+                        <img src="${item.img}" alt="${item.name}">
+                    </div>
+                    <div class="card-info">
+                        <h3 class="product-name">${item.name}</h3>
+                        <div class="product-price">${item.price}</div>
+                        <button class="add-btn" onclick="addToCart('${item.name}', '${item.price}')">Добавить в корзину</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function addToCart(name, price) {
+            cart.push({ name, price });
+            updateCartUI();
+            toggleCart(true);
+        }
+
+        function toggleCart(forceOpen = null) {
+            const modal = document.getElementById('cart-modal');
+            const overlay = document.getElementById('overlay');
+            if (forceOpen === true) {
+                modal.classList.add('open'); overlay.classList.add('active');
+            } else if (forceOpen === false) {
+                modal.classList.remove('open'); overlay.classList.remove('active');
+            } else {
+                modal.classList.toggle('open'); overlay.classList.toggle('active');
+            }
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items');
+            document.getElementById('cart-count').innerText = cart.length;
+            if (cart.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#999; margin-top:50px;">Корзина пуста</p>';
+                return;
+            }
+            container.innerHTML = '';
+            cart.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `
+                    <div class="cart-item-info">
+                        <h4>${item.name}</h4>
+                        <span class="cart-item-price">${item.price}</span>
+                    </div>
+                    <button style="color:#999;" onclick="removeFromCart(${index})">&#10005;</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+    </script>
+</body>
+</html>
